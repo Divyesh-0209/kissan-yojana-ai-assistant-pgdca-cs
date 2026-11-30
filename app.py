@@ -1,7 +1,7 @@
 from flask import Flask, render_template, jsonify, request
 from ai_services.gemini_api import generate_answer, generate_answer_without_vectorsearch
 import utility.pdf_to_text as pdf_reader
-import logging, sqlite3, os
+import logging, sqlite3, config
 
 logging.basicConfig(
     format="%(asctime)s %(name)s %(levelname)s %(message)s",
@@ -11,8 +11,7 @@ logging.basicConfig(
 )
 
 app = Flask(__name__)
-
-DB_PATH = "chat_history.db"
+DB_PATH = config.DB_PATH
 
 def init_db():
     conn = sqlite3.connect(DB_PATH)
@@ -34,14 +33,23 @@ def init_db():
             FOREIGN KEY (conversation_id) REFERENCES conversations (id) ON DELETE CASCADE
         )
     ''')
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS source_pdfs (
+            id TEXT PRIMARY KEY,
+            pdf_name TEXT,
+            total_chunks INTEGER DEFAULT 0,
+            ingested_chunks INTEGER DEFAULT 0,
+            ingestion_status BOOLEAN DEFAULT 0,
+            timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )
+    ''')
     conn.commit()
     conn.close()
 
 init_db()
+
 try:
     CHROMA_COLLECTION = pdf_reader.chroma_collection()
-    if CHROMA_COLLECTION == None or not  CHROMA_COLLECTION:
-        raise Exception()
 except Exception as e:
     print("[ERROR] Error in getting chroma_db collection (chroma_collection function):",e)
     logging.log(level=50, msg=f"Error in getting chroma_db collection (chroma_collection function): {e}")
@@ -120,10 +128,9 @@ def delete_conversation(conv_id):
         logging.log(level=50, msg=f"Error in deleing conversation (delete_conversation function): {e}")
 
 
-
 @app.route('/get_response', methods=['POST'])
 def get_response(message = None, id = None):
-    
+
     if message != None and id != None:
         user_message = message
         conv_id = id
@@ -136,7 +143,6 @@ def get_response(message = None, id = None):
     conn = sqlite3.connect(DB_PATH)
     cursor = conn.cursor()
 
-    # Save user message
     cursor.execute('INSERT INTO messages (conversation_id, sender, text) VALUES (?, ?, ?)', (conv_id, 'user', user_message))
     conn.commit()
 
@@ -147,15 +153,23 @@ def get_response(message = None, id = None):
         new_title = user_message[:25] + ('...' if len(user_message) > 25 else '')
         cursor.execute('UPDATE conversations SET title = ? WHERE id = ?', (new_title, conv_id))
 
-    # Retrieve whole conversation history for context
-    cursor.execute('SELECT sender, text FROM messages WHERE conversation_id = ? ORDER BY id ASC LIMIT 10', (conv_id,))
+    cursor.execute('SELECT sender, text FROM messages WHERE conversation_id = ? ORDER BY id DESC LIMIT 10', (conv_id,))
     history_rows = cursor.fetchall()
     conn.commit()
     conn.close()
 
-    history_str = "\n".join([f"{sender.capitalize()}: {text}" for sender, text in history_rows])
+    history = [{
+        "type": "user_input" if sender == "user" else "model_output",
+        "content": [
+            {
+                "type": "text",
+                "text": text
+            }
+        ]
+    } for sender, text in history_rows]
 
-    search_vector = generate_answer_without_vectorsearch(user_message)
+
+    search_vector = generate_answer_without_vectorsearch(user_message, history)
 
     # Query ChromaDB
     if search_vector:
@@ -170,7 +184,7 @@ def get_response(message = None, id = None):
             print("[ERROR] Error in getting chromadb collection OR in querying it:",e)
             logging.log(level=50, msg=f"Error in getting chromadb collection OR in querying it: {e}")
 
-        chroma_text = chroma_res["documents"][0] if chroma_res and "documents" in chroma_res else ""
+        chroma_text = chroma_res["documents"][0] if chroma_res else ""
     else:
         chroma_text=""
 
@@ -178,7 +192,7 @@ def get_response(message = None, id = None):
         print("[INFO] Send user prompt and context to LLM.")
         logging.log(level=20, msg=f"Send user prompt and context to LLM.")
 
-        answer = generate_answer(user_message, chroma_text, history=history_str)
+        answer = generate_answer(user_message, chroma_text, history=history)
     except Exception as e:
         print("[ERROR] Error in answer generation (get_answer function):",e)
         logging.log(level=50, msg=f"Error in answer generation (get_answer function): {e}")
@@ -195,4 +209,6 @@ def get_response(message = None, id = None):
     return None
 
 if __name__=='__main__':
+    pdf_reader.start_chunk_ingestion()
+
     app.run()
