@@ -153,7 +153,7 @@ def get_response(message = None, id = None):
         new_title = user_message[:25] + ('...' if len(user_message) > 25 else '')
         cursor.execute('UPDATE conversations SET title = ? WHERE id = ?', (new_title, conv_id))
 
-    cursor.execute('SELECT sender, text FROM messages WHERE conversation_id = ? ORDER BY id DESC LIMIT 10', (conv_id,))
+    cursor.execute('SELECT sender, text FROM messages WHERE conversation_id = ? ORDER BY id DESC LIMIT 11', (conv_id,))
     history_rows = cursor.fetchall()
     conn.commit()
     conn.close()
@@ -168,17 +168,18 @@ def get_response(message = None, id = None):
         ]
     } for sender, text in history_rows]
 
-
-    search_vector = generate_answer_without_vectorsearch(user_message, history)
+    print("history:",history[:3])
+    search_vector = generate_answer_without_vectorsearch(history[:3])
 
     # Query ChromaDB
-    if search_vector:
+    if search_vector['search_vector']:
         try:
             print("[INFO] Searching vector database for context.")
             logging.log(level=20, msg=f"Searching vector database for context.")
 
+            print("DB Query:",search_vector['question'])
             chroma_res = CHROMA_COLLECTION.query(
-                query_texts=[user_message]
+                query_texts=[search_vector['question']]
             )
         except Exception as e:
             print("[ERROR] Error in getting chromadb collection OR in querying it:",e)
@@ -192,7 +193,8 @@ def get_response(message = None, id = None):
         print("[INFO] Send user prompt and context to LLM.")
         logging.log(level=20, msg=f"Send user prompt and context to LLM.")
 
-        answer = generate_answer(user_message, chroma_text, history=history)
+        answer = generate_answer(question=search_vector['question'], text=chroma_text, history=history)
+        
     except Exception as e:
         print("[ERROR] Error in answer generation (get_answer function):",e)
         logging.log(level=50, msg=f"Error in answer generation (get_answer function): {e}")

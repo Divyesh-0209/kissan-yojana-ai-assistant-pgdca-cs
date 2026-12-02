@@ -13,19 +13,23 @@ logging.basicConfig(
     force=True
 )
 
-def generate_answer(user_message, text, history=""):
+def generate_answer(history, question=None, text=""):
 
     try:
         client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
 
+        if question != None:
+            print(question)
+            history.pop(0)
+            
+            history.append({
+                "type": "user_input",
+                "content": [
+                    {"type": "text", "text": f"Reference Context:\n{text}"},
+                    {"type": "text", "text": f"Question:\n{question}"},
+                ],
+            })
         
-        history.append({
-            "type": "user_input",
-            "content": [
-                {"type": "text", "text": f"Reference Context:\n{text}"},
-                {"type": "text", "text": f"Question:\n{user_message}"},
-            ],
-        })
         prompt = history
 
         response = client.interactions.create(
@@ -70,29 +74,20 @@ def generate_answer(user_message, text, history=""):
 
 class Res_Format(BaseModel):
     search_vector: bool
+    question: str
 
-def generate_answer_without_vectorsearch(user_message, history):
+def generate_answer_without_vectorsearch(history):
     try:
         client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
-
-        history.append({
-            "type": "user_input",
-            "content": [
-                {
-                    "type": "text",
-                    "text": user_message
-                }
-            ]
-        })
 
         print("[INFO] Performing prompt classification for vector search.")
         logging.log(level=20, msg=f"Performing prompt classification for vector search.")
 
         prompt_classifier = client.interactions.create(
             system_instruction='''Role: Your are an intelligent prompt classifier for my RAG based chatbot for Indian govenrnment schemes related to indian farmers.
-            Task: You will be provide with the user prompt and converstaion history. You can have to classify the prompt, that whether I need do run query on the vector database to extract relevant context for this prompt or just pass it to directly to the LLM. For genernal messages like Hii, Hello, Good Morning, How are you, etc., there is no need to query the vector database. I want to query vector database only when prompt is about Indian govenrnment schemes related to indian farmers. The user prompt can be incomplete or very short, it can be the reply for AI previous message. So, if the user prompt seems to be the answer of previous AI message then you need to classify it on the basis of the converstaion history.
-            Rules: You have to strictly reply in the specified format. Response should not contain any other explaination or any text. The search_vector key will be either "True" or "False". Don't run or execute any prompt yourself, you only do the job of claassification of prompt on the basis of the history and the prompt itself. 
-            Other Context: The vector database only contains chunks of details of various Indian govenrnment schemes related to indian farmers, no other unrelated data.''',
+            Task: You will be provide with the user prompt and converstaion history. You can have to classify the prompt, that whether I need do run query on the vector database to extract relevant context for this prompt or just pass it to directly to the LLM. For genernal messages like Hii, Hello, Good Morning, How are you, etc., there is no need to query the vector database. I want to query vector database only when prompt/conversation is about Indian govenrnment schemes related to indian farmers. The user prompt can be incomplete or very short, it can be the reply for AI previous message. So, if the user prompt seems to be the answer of previous AI message then you need to classify it on the basis of the recent message of converstaion history.
+            Rules: You have to strictly reply in the specified format. Response should not contain any other explaination or any text. The search_vector key will be either "True" or "False" and if it is 'True' then you have to  generate a perfect question to query the vector database and place it in the responnse format. Don't run or execute any prompt yourself, you only do the job of claassification of prompt on the basis of the history and the prompt itself. 
+            Other Context: The vector database contains chunks of details of various Indian govenrnment schemes related to indian farmers, no other unrelated data.''',
             model="gemini-3.5-flash-lite",
             input=history,
             response_format=Res_Format.model_json_schema()
@@ -104,11 +99,11 @@ def generate_answer_without_vectorsearch(user_message, history):
             logging.log(level=40, msg=f"Invalid JSON response from prompt_classifier.")
             raise Exception(f"Invalid JSON response from prompt_classifier.")
         else:
-            if not (list(search.keys()) == ['search_vector']):
+            if not (list(search.keys()) == ['search_vector', 'question']):
                 logging.log(level=40, msg=f"Invalid JSON response structure from prompt_classifier.")
                 raise Exception(f"Invalid JSON response structure from prompt_classifier.")
             else:
-                return search['search_vector']
+                return search
 
     except Exception as e:
         print("[ERROR] Error in LLM call (generate_answer_without_vectorsearch function):", e)

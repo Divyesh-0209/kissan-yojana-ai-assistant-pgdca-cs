@@ -553,7 +553,7 @@
             <div class="sidebar-header">
                 <div class="brand-logo">
                     <i class="fa-solid fa-wheat-awn"></i>
-                    <span>Kissan Assistant</span>
+                    <span>UPAAY AI</span>
                 </div>
                 <button class="toggle-sidebar-btn" id="close-sidebar-btn" style="color: white;">
                     <i class="fa-solid fa-xmark"></i>
@@ -569,7 +569,7 @@
             </div>
 
             <div class="sidebar-footer">
-                <p>Kissan Yojana AI Assistant v2.0</p>
+                <p>Unified Public Assistant for Agricultural Yojanas v2.0</p>
             </div>
         </aside>
 
@@ -582,7 +582,7 @@
                         <i class="fa-solid fa-bars"></i>
                     </button>
                     <div class="chat-title-info">
-                        <h2><i class="fa-solid fa-seedling" style="color: var(--primary-color);"></i> PM-KMY Scheme Assistant</h2>
+                        <h2 id="chatHead"><i class="fa-solid fa-seedling" style="color: var(--primary-color);"></i></h2>
                         <p><span class="badge-online"></span> AI Powered • Multi-lingual Support</p>
                     </div>
                 </div>
@@ -637,6 +637,7 @@
         const chatMessagesEl = document.getElementById('chat-messages');
         const userInputEl = document.getElementById('user-input');
         const sendBtn = document.getElementById('send-btn');
+        const chattitle = document.getElementById('chatHead');
 
         // Initial setup
         document.addEventListener('DOMContentLoaded', async () => {
@@ -696,6 +697,9 @@
                     </div>
                     <i class="fa-solid fa-trash delete-conv" onclick="deleteConversation(event, '${conv.id}')"></i>
                 `;
+                if (conv.id === activeConvId){
+                    chattitle.innerText = escapeHtml(conv.title);
+                }
                 conversationListEl.appendChild(item);
             });
         }
