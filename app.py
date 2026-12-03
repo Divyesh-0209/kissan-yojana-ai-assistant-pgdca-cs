@@ -168,7 +168,6 @@ def get_response(message = None, id = None):
         ]
     } for sender, text in history_rows]
 
-    print("history:",history[:3])
     search_vector = generate_answer_without_vectorsearch(history[:3])
 
     # Query ChromaDB
