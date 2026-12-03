@@ -698,7 +698,7 @@
                     <i class="fa-solid fa-trash delete-conv" onclick="deleteConversation(event, '${conv.id}')"></i>
                 `;
                 if (conv.id === activeConvId){
-                    chattitle.innerText = escapeHtml(conv.title);
+                    chattitle.innerHTML = `<i class="fa-solid fa-seedling" style="color: var(--primary-color);"></i>${escapeHtml(conv.title)}`;
                 }
                 conversationListEl.appendChild(item);
             });

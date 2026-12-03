@@ -167,7 +167,7 @@ def get_response(message = None, id = None):
             }
         ]
     } for sender, text in history_rows]
-
+    
     search_vector = generate_answer_without_vectorsearch(history[:3])
 
     # Query ChromaDB
@@ -176,7 +176,6 @@ def get_response(message = None, id = None):
             print("[INFO] Searching vector database for context.")
             logging.log(level=20, msg=f"Searching vector database for context.")
 
-            print("DB Query:",search_vector['question'])
             chroma_res = CHROMA_COLLECTION.query(
                 query_texts=[search_vector['question']]
             )
