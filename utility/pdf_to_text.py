@@ -17,7 +17,7 @@ logging.basicConfig(
 DB_PATH = config.DB_PATH
 MAX_RETRIES = 3
 CHUNK_SIZE = 550
-CHUNK_OVERLAP = 100
+CHUNK_OVERLAP = 50
 BATCH_LIMIT = 100
 
 def pdf_to_text_extract(pdf_path):
@@ -26,20 +26,19 @@ def pdf_to_text_extract(pdf_path):
     reader = PdfReader(pdf_path)
     document = ""
     for page in reader.pages:
-        document+=page.extract_text()
+        page_text = page.extract_text() or ""
+        document += page_text + " "
 
-    start_point=0
+    words = document.split()
+    start_point = 0
+    step = CHUNK_SIZE - CHUNK_OVERLAP
     chunks = []
-    while True:
-        try:
-            if start_point < len(document):
-                chunks.append(document[start_point:start_point+CHUNK_SIZE].strip())
-                start_point += (CHUNK_SIZE - CHUNK_OVERLAP)
-            else:
-                break
-
-        except Exception:
+    while start_point < len(words):
+        chunk_words = words[start_point:start_point + CHUNK_SIZE]
+        chunks.append(" ".join(chunk_words).strip())
+        if start_point + CHUNK_SIZE >= len(words):
             break
+        start_point += step
 
     if chunks:
         logging.log(level=20, msg="Pdf text extracted.")
@@ -54,7 +53,7 @@ def chroma_collection():
         CHROMA_CLIENT = chroma_connection()
 
         COLLECTION = CHROMA_CLIENT.get_or_create_collection(
-            name="Schemes_collection_V3",
+            name="Schemes_collection_V4",
             embedding_function=GoogleGeminiEmbeddingFunction(
                 api_key_env_var="GEMINI_API_KEY",
                 model_name="gemini-embedding-001",

@@ -4,7 +4,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kissan Yojana AI Assistant - Smart Portal for Farmers</title>
+    <title>UPAAY AI — Kissan Yojana AI Assistant</title>
+
+    <!-- Google Fonts: Outfit + Devanagari & Gujarati support -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600&family=Noto+Sans+Gujarati:wght@400;500;600&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -551,10 +556,10 @@
         <!-- Sidebar Navigation -->
         <aside id="sidebar">
             <div class="sidebar-header">
-                <div class="brand-logo">
+                <a href="/" class="brand-logo" style="text-decoration: none;" title="Back to Home">
                     <i class="fa-solid fa-wheat-awn"></i>
                     <span>UPAAY AI</span>
-                </div>
+                </a>
                 <button class="toggle-sidebar-btn" id="close-sidebar-btn" style="color: white;">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
@@ -569,7 +574,10 @@
             </div>
 
             <div class="sidebar-footer">
-                <p>Unified Public Assistant for Agricultural Yojanas v2.0</p>
+                <a href="/" style="display: inline-flex; align-items: center; gap: 6px; color: rgba(216, 243, 220, 0.9); text-decoration: none; font-weight: 500; margin-bottom: 6px;">
+                    <i class="fa-solid fa-house"></i> Back to Home
+                </a>
+                <p>UPAAY AI &bull; Kissan Yojana AI Assistant</p>
             </div>
         </aside>
 
@@ -641,7 +649,17 @@
 
         // Initial setup
         document.addEventListener('DOMContentLoaded', async () => {
-            await fetchConversations();
+            const params = new URLSearchParams(window.location.search);
+            const initialQuery = params.get('q');
+
+            if (initialQuery && initialQuery.trim()) {
+                window.history.replaceState({}, '', '/chat');
+                await createNewConversation();
+                userInputEl.value = initialQuery.trim();
+                await sendMessage();
+            } else {
+                await fetchConversations();
+            }
         });
 
         // Sidebar Toggles
@@ -731,7 +749,7 @@
                 const res = await fetch(`/conversations/${activeConvId}`);
                 const messages = await res.json();
                 if (messages.length <=0){
-                    appendMessageToDOM("Namaste! 🙏 Welcome to the **Kissan Yojana AI Assistant**.\n\nHow can I help you regarding farmer schemes, eligibility, or pension benefits today?", "bot", new Date().getHours())
+                    appendMessageToDOM("Namaste! 🙏 Welcome to **UPAAY AI** — your *Kissan Yojana AI Assistant*.\n\nHow can I help you regarding farmer schemes, eligibility, or pension benefits today?", "bot", new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }))
                 }else{
                     messages.forEach(msg => {
                         appendMessageToDOM(msg.text, msg.sender, msg.timestamp);

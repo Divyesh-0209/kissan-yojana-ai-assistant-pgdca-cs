@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UPAAY AI — Kissan Yojana AI Assistant</title>
+    <meta name="description" content="UPAAY AI is a multilingual assistant helping Indian farmers explore official agricultural government schemes with clear, easy-to-understand answers.">
+
+    <!-- Google Fonts: Outfit + Devanagari & Gujarati support -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600&family=Noto+Sans+Gujarati:wght@400;500;600&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Landing Stylesheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/landing.css') }}">
+</head>
+
+<body>
+    <!-- ======================================================================
+         NAVBAR
+         ====================================================================== -->
+    <header class="navbar" id="navbar">
+        <div class="container nav-inner">
+            <a href="/" class="brand">
+                <span class="brand-icon"><i class="fa-solid fa-wheat-awn"></i></span>
+                <span class="brand-text">
+                    <span class="brand-name">UPAAY AI</span>
+                    <span class="brand-tag">Kissan Yojana AI Assistant</span>
+                </span>
+            </a>
+
+            <ul class="nav-links">
+                <li><a href="#demo">Preview</a></li>
+                <li><a href="#features">Features</a></li>
+                <li><a href="#schemes">Schemes</a></li>
+                <li><a href="#how-it-works">How It Works</a></li>
+                <li><a href="#faq">FAQ</a></li>
+            </ul>
+
+            <div class="nav-actions">
+                <a href="/chat" class="btn btn-primary btn-sm">
+                    Open Assistant <i class="fa-solid fa-arrow-right"></i>
+                </a>
+                <button class="mobile-toggle" id="mobile-toggle" aria-label="Toggle Menu">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <nav class="mobile-menu" id="mobile-menu" aria-label="Mobile Navigation">
+        <a href="#demo">Preview</a>
+        <a href="#features">Features</a>
+        <a href="#schemes">Schemes</a>
+        <a href="#how-it-works">How It Works</a>
+        <a href="#faq">FAQ</a>
+        <a href="/chat" class="btn btn-primary" style="margin-top: 8px; text-align: center;">
+            Open Assistant <i class="fa-solid fa-arrow-right"></i>
+        </a>
+    </nav>
+
+    <!-- ======================================================================
+         HERO SECTION
+         ====================================================================== -->
+    <section class="hero">
+        <div class="hero-bg"></div>
+        <div class="hero-overlay"></div>
+        <div class="hero-grid-pattern"></div>
+
+        <div class="container hero-content">
+            <div class="hero-badge">
+                <span class="badge-dot"></span>
+                Multilingual AI &bull; Official Scheme Guidelines
+            </div>
+
+            <h1>
+                Your trusted guide to<br>
+                <span class="gradient-text">Indian agricultural schemes.</span>
+            </h1>
+
+            <p class="hero-subtitle">
+                Meet <strong>UPAAY AI</strong> — your Kissan Yojana AI Assistant. Ask in English, Hindi, Gujarati, or Hinglish and get clear, dependable answers sourced directly from official scheme guidelines.
+            </p>
+
+            <form class="hero-prompt-form" id="hero-prompt-form">
+                <i class="fa-solid fa-seedling prompt-icon"></i>
+                <input
+                    type="text"
+                    id="hero-prompt-input"
+                    placeholder="Ask anything about PM-KISAN, KCC, PM-KMY, or PMKSY..."
+                    autocomplete="off"
+                >
+                <button type="submit" class="hero-prompt-submit" aria-label="Ask UPAAY AI">
+                    <i class="fa-solid fa-arrow-up"></i>
+                </button>
+            </form>
+
+            <div class="hero-chips">
+                <button type="button" class="hero-chip" data-ask="What is PM-KISAN and who is eligible?">
+                    <i class="fa-solid fa-hand-holding-dollar"></i> PM-KISAN overview
+                </button>
+                <button type="button" class="hero-chip" data-ask="Explain Kisan Credit Card (KCC) benefits">
+                    <i class="fa-solid fa-credit-card"></i> KCC benefits
+                </button>
+                <button type="button" class="hero-chip" data-ask="How does PM-KMY pension scheme work?">
+                    <i class="fa-solid fa-shield-heart"></i> Farmer pension
+                </button>
+                <button type="button" class="hero-chip" data-ask="PM-KISAN e-KYC kaise complete karein?">
+                    <i class="fa-solid fa-language"></i> e-KYC in Hinglish
+                </button>
+            </div>
+
+            <div class="hero-ctas">
+                <a href="/chat" class="btn btn-primary btn-lg">
+                    Start Chatting Free <i class="fa-solid fa-arrow-right"></i>
+                </a>
+                <a href="#schemes" class="btn btn-ghost-light btn-lg">
+                    <i class="fa-solid fa-compass"></i> Explore Schemes
+                </a>
+            </div>
+
+            <div class="hero-trust">
+                <span class="hero-trust-item"><i class="fa-solid fa-file-shield"></i> Official Scheme Guidelines</span>
+                <span class="hero-trust-item"><i class="fa-solid fa-earth-asia"></i> Replies in Your Language</span>
+                <span class="hero-trust-item"><i class="fa-solid fa-bolt"></i> Simple, Clear Answers</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======================================================================
+         INTERACTIVE DEMO SHOWCASE
+         ====================================================================== -->
+    <section class="demo-section" id="demo">
+        <div class="container">
+            <div class="demo-wrapper reveal">
+                <div class="demo-topbar">
+                    <div class="demo-window-dots" aria-hidden="true">
+                        <span></span><span></span><span></span>
+                    </div>
+                    <div class="demo-title">
+                        <i class="fa-solid fa-wheat-awn" style="color: var(--primary-light);"></i>
+                        UPAAY AI &bull; Interactive Preview
+                    </div>
+                    <div class="lang-switcher" role="group" aria-label="Preview Language">
+                        <button type="button" class="lang-btn active" data-lang="en">English</button>
+                        <button type="button" class="lang-btn" data-lang="hi">हिंदी</button>
+                        <button type="button" class="lang-btn" data-lang="gu">ગુજરાતી</button>
+                        <button type="button" class="lang-btn" data-lang="hinglish">Hinglish</button>
+                    </div>
+                </div>
+
+                <div class="demo-body">
+                    <div class="demo-sidebar">
+                        <div class="demo-sidebar-label">Sample Questions</div>
+                        <button type="button" class="demo-topic-btn active" data-topic="pmkisan">
+                            <i class="fa-solid fa-hand-holding-dollar"></i> PM-KISAN &amp; e-KYC
+                        </button>
+                        <button type="button" class="demo-topic-btn" data-topic="kcc">
+                            <i class="fa-solid fa-credit-card"></i> Kisan Credit Card
+                        </button>
+                        <button type="button" class="demo-topic-btn" data-topic="pmkmy">
+                            <i class="fa-solid fa-shield-heart"></i> PM-KMY Pension
+                        </button>
+                        <button type="button" class="demo-topic-btn" data-topic="pmksy">
+                            <i class="fa-solid fa-droplet"></i> PMKSY Irrigation
+                        </button>
+                    </div>
+
+                    <div class="demo-chat">
+                        <div class="demo-messages" id="demo-messages">
+                            <!-- Populated dynamically by landing.js -->
+                        </div>
+
+                        <div class="demo-footer">
+                            <span class="demo-hint">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i> Switch languages above to preview instant adaptation
+                            </span>
+                            <a href="/chat" class="demo-try-link" id="demo-try-link">
+                                Try this in live chat <i class="fa-solid fa-arrow-right"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======================================================================
+         FEATURES BENTO GRID
+         ====================================================================== -->
+    <section class="section section-alt" id="features">
+        <div class="container">
+            <div class="section-header reveal">
+                <span class="section-eyebrow"><i class="fa-solid fa-sparkles"></i> Capabilities</span>
+                <h2>Designed to make every scheme easy to understand</h2>
+                <p>Built from the ground up for Indian farmers — clear explanations, natural conversations, and reliable answers right when you need them.</p>
+            </div>
+
+            <div class="bento-grid">
+                <article class="bento-card wide reveal">
+                    <div class="bento-icon"><i class="fa-solid fa-language"></i></div>
+                    <h3>Naturally multilingual</h3>
+                    <p>Ask a question in the language you speak every day — switch between English, Hindi, Gujarati, Hinglish, or other regional styles anytime, even in the middle of a conversation. UPAAY AI matches your tone and script automatically.</p>
+                    <div class="bento-pills">
+                        <span class="bento-pill">English</span>
+                        <span class="bento-pill">हिंदी</span>
+                        <span class="bento-pill">ગુજરાતી</span>
+                        <span class="bento-pill">Hinglish</span>
+                        <span class="bento-pill">Regional Styles</span>
+                    </div>
+                </article>
+
+                <article class="bento-card dark-card reveal">
+                    <div class="bento-icon"><i class="fa-solid fa-file-circle-check"></i></div>
+                    <h3>Grounded in official guidelines</h3>
+                    <p>Every scheme answer is drawn directly from curated government guideline documents so the guidance stays accurate, clear, and trustworthy.</p>
+                </article>
+
+                <article class="bento-card reveal">
+                    <div class="bento-icon"><i class="fa-solid fa-comments"></i></div>
+                    <h3>Understands follow-ups</h3>
+                    <p>Continue talking naturally without repeating yourself. Ask about documents, eligibility, or next steps for the scheme you were just exploring.</p>
+                </article>
+
+                <article class="bento-card reveal">
+                    <div class="bento-icon"><i class="fa-solid fa-list-check"></i></div>
+                    <h3>Simple, structured replies</h3>
+                    <p>Long policy documents become short paragraphs, clean bullet points, and step-by-step explanations written in everyday language.</p>
+                </article>
+
+                <article class="bento-card reveal">
+                    <div class="bento-icon"><i class="fa-solid fa-clock-rotate-left"></i></div>
+                    <h3>Organized chat history</h3>
+                    <p>Create separate conversations for different schemes, revisit previous answers anytime, and keep your questions neatly organized.</p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======================================================================
+         SUPPORTED SCHEMES DIRECTORY
+         ====================================================================== -->
+    <section class="section" id="schemes">
+        <div class="container">
+            <div class="section-header reveal">
+                <span class="section-eyebrow"><i class="fa-solid fa-book-open"></i> Knowledge Base</span>
+                <h2>Explore supported farmer schemes</h2>
+                <p>Browse official agricultural initiatives currently covered by UPAAY AI, and jump straight into a guided conversation about any scheme.</p>
+            </div>
+
+            <div class="filter-bar reveal" role="group" aria-label="Filter schemes by category">
+                <button type="button" class="filter-btn active" data-filter="all">All Schemes</button>
+                <button type="button" class="filter-btn" data-filter="income">Income &amp; Pension</button>
+                <button type="button" class="filter-btn" data-filter="credit">Credit &amp; Finance</button>
+                <button type="button" class="filter-btn" data-filter="irrigation">Irrigation &amp; Water</button>
+                <button type="button" class="filter-btn" data-filter="verification">Verification</button>
+            </div>
+
+            <div class="schemes-grid">
+                <article class="scheme-card reveal" data-category="income">
+                    <div>
+                        <div class="scheme-top">
+                            <div class="scheme-icon"><i class="fa-solid fa-hand-holding-dollar"></i></div>
+                            <span class="scheme-tag">Income Support</span>
+                        </div>
+                        <h3>PM-KISAN</h3>
+                        <div class="scheme-fullname">Pradhan Mantri Kisan Samman Nidhi</div>
+                        <p>Direct financial income support scheme designed to assist eligible landholding farmer families across the country.</p>
+                    </div>
+                    <a href="/chat?q=Tell%20me%20about%20PM-KISAN%20scheme%20benefits%20and%20eligibility" class="scheme-link">
+                        Ask about PM-KISAN <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                </article>
+
+                <article class="scheme-card reveal" data-category="credit">
+                    <div>
+                        <div class="scheme-top">
+                            <div class="scheme-icon"><i class="fa-solid fa-credit-card"></i></div>
+                            <span class="scheme-tag">Credit &amp; Finance</span>
+                        </div>
+                        <h3>Kisan Credit Card (KCC)</h3>
+                        <div class="scheme-fullname">Agricultural Credit Support</div>
+                        <p>Timely and flexible credit facility helping farmers meet cultivation requirements and essential agricultural expenses.</p>
+                    </div>
+                    <a href="/chat?q=What%20is%20Kisan%20Credit%20Card%20(KCC)%20and%20its%20benefits%3F" class="scheme-link">
+                        Ask about KCC <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                </article>
+
+                <article class="scheme-card reveal" data-category="income">
+                    <div>
+                        <div class="scheme-top">
+                            <div class="scheme-icon"><i class="fa-solid fa-shield-heart"></i></div>
+                            <span class="scheme-tag">Pension</span>
+                        </div>
+                        <h3>PM-KMY</h3>
+                        <div class="scheme-fullname">Pradhan Mantri Kisan Maan Dhan Yojana</div>
+                        <p>Voluntary old-age pension scheme providing long-term financial security for eligible small and marginal farmers.</p>
+                    </div>
+                    <a href="/chat?q=What%20is%20PM-KMY%20farmer%20pension%20scheme%3F" class="scheme-link">
+                        Ask about PM-KMY <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                </article>
+
+                <article class="scheme-card reveal" data-category="irrigation">
+                    <div>
+                        <div class="scheme-top">
+                            <div class="scheme-icon"><i class="fa-solid fa-water"></i></div>
+                            <span class="scheme-tag">Irrigation</span>
+                        </div>
+                        <h3>PMKSY</h3>
+                        <div class="scheme-fullname">Pradhan Mantri Krishi Sinchayee Yojana</div>
+                        <p>National initiative focused on expanding assured irrigation coverage and promoting sustainable water management in agriculture.</p>
+                    </div>
+                    <a href="/chat?q=Explain%20Pradhan%20Mantri%20Krishi%20Sinchayee%20Yojana%20(PMKSY)" class="scheme-link">
+                        Ask about PMKSY <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                </article>
+
+                <article class="scheme-card reveal" data-category="irrigation">
+                    <div>
+                        <div class="scheme-top">
+                            <div class="scheme-icon"><i class="fa-solid fa-droplet"></i></div>
+                            <span class="scheme-tag">Micro-Irrigation</span>
+                        </div>
+                        <h3>Per Drop More Crop</h3>
+                        <div class="scheme-fullname">PDMC Component of PMKSY</div>
+                        <p>Dedicated component supporting water-saving micro-irrigation technologies such as drip and sprinkler irrigation systems.</p>
+                    </div>
+                    <a href="/chat?q=What%20is%20the%20Per%20Drop%20More%20Crop%20component%20of%20PMKSY%3F" class="scheme-link">
+                        Ask about PDMC <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                </article>
+
+                <article class="scheme-card reveal" data-category="verification">
+                    <div>
+                        <div class="scheme-top">
+                            <div class="scheme-icon"><i class="fa-solid fa-id-card-clip"></i></div>
+                            <span class="scheme-tag">Verification</span>
+                        </div>
+                        <h3>PM-KISAN e-KYC</h3>
+                        <div class="scheme-fullname">Modes &amp; Verification Processes</div>
+                        <p>Clear guidance on the official e-KYC verification modes and steps available to keep PM-KISAN beneficiary records up to date.</p>
+                    </div>
+                    <a href="/chat?q=What%20are%20the%20modes%20and%20processes%20of%20e-KYC%20in%20PM-KISAN%3F" class="scheme-link">
+                        Ask about e-KYC <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======================================================================
+         HOW IT WORKS
+         ====================================================================== -->
+    <section class="section section-alt" id="how-it-works">
+        <div class="container">
+            <div class="section-header reveal">
+                <span class="section-eyebrow"><i class="fa-solid fa-diagram-project"></i> How It Works</span>
+                <h2>From question to clear answer in three simple steps</h2>
+                <p>No complicated forms or technical jargon — just ask your question naturally and get helpful guidance in seconds.</p>
+            </div>
+
+            <div class="steps-grid">
+                <article class="step-card reveal">
+                    <div class="step-number">1</div>
+                    <h3>Ask naturally</h3>
+                    <p>Type your question in English, Hindi, Gujarati, or Hinglish — just like you would ask a helpful advisor.</p>
+                </article>
+
+                <article class="step-card reveal">
+                    <div class="step-number">2</div>
+                    <h3>Smart guideline lookup</h3>
+                    <p>UPAAY AI understands your question and retrieves the most relevant sections directly from official scheme guidelines.</p>
+                </article>
+
+                <article class="step-card reveal">
+                    <div class="step-number">3</div>
+                    <h3>Clear, tailored response</h3>
+                    <p>Get a concise, easy-to-follow explanation written in your preferred language, ready for any follow-up questions.</p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======================================================================
+         MULTILINGUAL SHOWCASE BAND
+         ====================================================================== -->
+    <section class="section section-dark" id="languages">
+        <div class="container">
+            <div class="section-header reveal">
+                <span class="section-eyebrow"><i class="fa-solid fa-earth-asia"></i> Inclusive by Design</span>
+                <h2>Built for the languages India speaks</h2>
+                <p>Whether you prefer formal scripts or everyday conversational mixes, UPAAY AI adapts immediately to your style.</p>
+            </div>
+
+            <div class="lang-grid">
+                <div class="lang-card reveal">
+                    <div class="lang-card-label">English</div>
+                    <div class="lang-card-quote">&ldquo;What documents are needed for Kisan Credit Card?&rdquo;</div>
+                    <div class="lang-card-sub">Clear, structured English responses</div>
+                </div>
+                <div class="lang-card reveal">
+                    <div class="lang-card-label">हिंदी &bull; Hindi</div>
+                    <div class="lang-card-quote">&ldquo;पीएम-किसान मानधन योजना की पात्रता क्या है?&rdquo;</div>
+                    <div class="lang-card-sub">सरल और समझने योग्य हिंदी में जवाब</div>
+                </div>
+                <div class="lang-card reveal">
+                    <div class="lang-card-label">ગુજરાતી &bull; Gujarati</div>
+                    <div class="lang-card-quote">&ldquo;ટપક સિંચાઈ માટે કઈ યોજના ઉપલબ્ધ છે?&rdquo;</div>
+                    <div class="lang-card-sub">સરળ અને સ્પષ્ટ ગુજરાતીમાં માર્ગદર્શન</div>
+                </div>
+                <div class="lang-card reveal">
+                    <div class="lang-card-label">Hinglish &amp; More</div>
+                    <div class="lang-card-quote">&ldquo;PM-KISAN e-KYC kaise complete karein?&rdquo;</div>
+                    <div class="lang-card-sub">Natural everyday mixed language</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======================================================================
+         FAQ ACCORDION
+         ====================================================================== -->
+    <section class="section section-alt" id="faq">
+        <div class="container">
+            <div class="section-header reveal">
+                <span class="section-eyebrow"><i class="fa-solid fa-circle-question"></i> FAQ</span>
+                <h2>Frequently asked questions</h2>
+                <p>Quick answers about how UPAAY AI works and how it can help you explore agricultural schemes.</p>
+            </div>
+
+            <div class="faq-list">
+                <div class="faq-item reveal">
+                    <button type="button" class="faq-question">
+                        <span>What is UPAAY AI?</span>
+                        <i class="fa-solid fa-plus"></i>
+                    </button>
+                    <div class="faq-answer">
+                        <div class="faq-answer-inner">
+                            UPAAY AI (Unified Public Assistant for Agricultural Yojanas) is a multilingual Kissan Yojana AI Assistant that helps farmers understand Indian Government agricultural schemes, benefits, guidelines, and verification steps in simple language.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="faq-item reveal">
+                    <button type="button" class="faq-question">
+                        <span>Which government schemes can I ask about?</span>
+                        <i class="fa-solid fa-plus"></i>
+                    </button>
+                    <div class="faq-answer">
+                        <div class="faq-answer-inner">
+                            You can explore PM-KISAN, PM-KISAN e-KYC processes, Kisan Credit Card (KCC), PM-KMY (farmer pension scheme), PMKSY (Pradhan Mantri Krishi Sinchayee Yojana), and the Per Drop More Crop (PDMC) micro-irrigation component.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="faq-item reveal">
+                    <button type="button" class="faq-question">
+                        <span>Can I ask questions in Hindi, Gujarati, or Hinglish?</span>
+                        <i class="fa-solid fa-plus"></i>
+                    </button>
+                    <div class="faq-answer">
+                        <div class="faq-answer-inner">
+                            Yes. Just type your message in the language and style you are most comfortable with. You can even switch languages mid-conversation and UPAAY AI will follow immediately.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="faq-item reveal">
+                    <button type="button" class="faq-question">
+                        <span>Where do the answers come from?</span>
+                        <i class="fa-solid fa-plus"></i>
+                    </button>
+                    <div class="faq-answer">
+                        <div class="faq-answer-inner">
+                            UPAAY AI searches official government scheme guideline documents to find relevant passages before crafting each response, helping keep answers grounded, clear, and focused on the scheme details.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="faq-item reveal">
+                    <button type="button" class="faq-question">
+                        <span>Is UPAAY AI an official government portal?</span>
+                        <i class="fa-solid fa-plus"></i>
+                    </button>
+                    <div class="faq-answer">
+                        <div class="faq-answer-inner">
+                            UPAAY AI is an educational information assistant designed to make scheme guidelines easier to explore. For official enrollment, status checks, or final confirmation, always visit the official government portals or your nearest agriculture office.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======================================================================
+         CLOSING CTA
+         ====================================================================== -->
+    <section class="cta-section">
+        <div class="container">
+            <div class="cta-box reveal">
+                <h2>Have a question about a farmer scheme?</h2>
+                <p>Start a conversation with UPAAY AI in your own language and get clear, helpful guidance in moments.</p>
+                <a href="/chat" class="btn btn-gold btn-lg">
+                    Launch UPAAY AI <i class="fa-solid fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======================================================================
+         FOOTER
+         ====================================================================== -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-top">
+                <div class="footer-brand">
+                    <a href="/" class="brand">
+                        <span class="brand-icon"><i class="fa-solid fa-wheat-awn"></i></span>
+                        <span class="brand-text">
+                            <span class="brand-name">UPAAY AI</span>
+                            <span class="brand-tag">Kissan Yojana AI Assistant</span>
+                        </span>
+                    </a>
+                    <p>Unified Public Assistant for Agricultural Yojanas — helping Indian farmers understand government schemes in simple, accessible language.</p>
+                </div>
+
+                <div class="footer-links">
+                    <a href="#demo">Preview</a>
+                    <a href="#features">Features</a>
+                    <a href="#schemes">Schemes</a>
+                    <a href="#how-it-works">How It Works</a>
+                    <a href="#faq">FAQ</a>
+                    <a href="/chat">Open Assistant</a>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <span>&copy; 2026 UPAAY AI &bull; Kissan Yojana AI Assistant</span>
+                <span>Educational assistant &bull; Verify final details on official scheme portals</span>
+            </div>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/landing.js') }}"></script>
+</body>
+
+</html>

@@ -56,6 +56,11 @@ except Exception as e:
 
 @app.route('/')
 def home():
+    logging.log(level=20, msg="Landing Page Rendered")
+    return render_template('landing.html')
+
+@app.route('/chat')
+def chat():
     logging.log(level=20, msg="Chatbot Frontend Rendered")
     return render_template('index.html')
 
@@ -172,18 +177,33 @@ def get_response(message = None, id = None):
 
     # Query ChromaDB
     if search_vector['search_vector']:
+        chroma_res = None
         try:
             print("[INFO] Searching vector database for context.")
             logging.log(level=20, msg=f"Searching vector database for context.")
 
             chroma_res = CHROMA_COLLECTION.query(
-                query_texts=[search_vector['question']]
+                query_texts=[search_vector['question']],
+                n_results=5,
+                include=["documents", "metadatas"],
             )
         except Exception as e:
             print("[ERROR] Error in getting chromadb collection OR in querying it:",e)
             logging.log(level=50, msg=f"Error in getting chromadb collection OR in querying it: {e}")
 
-        chroma_text = chroma_res["documents"][0] if chroma_res else ""
+        if chroma_res and chroma_res.get("documents") and chroma_res["documents"][0]:
+            ids = chroma_res["ids"][0]
+            docs = chroma_res["documents"][0]
+            metadatas = chroma_res["metadatas"][0]
+            formatted_chunks = []
+            for chunk_id, doc, meta in zip(ids, docs, metadatas):
+                source = meta.get("Source_file", "Unknown") if meta else "Unknown"
+                formatted_chunks.append(
+                    f"[Chunk ID: {chunk_id} | Source: {source}]\n{doc}"
+                )
+            chroma_text = "\n\n".join(formatted_chunks)
+        else:
+            chroma_text = ""
     else:
         chroma_text=""
 
@@ -191,7 +211,7 @@ def get_response(message = None, id = None):
         print("[INFO] Send user prompt and context to LLM.")
         logging.log(level=20, msg=f"Send user prompt and context to LLM.")
 
-        answer = generate_answer(question=search_vector['question'], text=chroma_text, history=history)
+        answer = generate_answer(question=search_vector['question'], text=chroma_text, history=history, lang = search_vector['language'])
         
     except Exception as e:
         print("[ERROR] Error in answer generation (get_answer function):",e)
